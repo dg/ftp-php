@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 /**
  * FTP - access to an FTP server.
@@ -14,7 +12,7 @@ declare(strict_types=1);
  * @method void connect(string $host, int $port = 21, int $timeout = 90) - Opens an FTP connection
  * @method void delete(string $path) - Deletes a file on the FTP server
  * @method bool exec(string $command) - Requests execution of a command on the FTP server
- * @method void fGet(resource $handle, string $remote_file, int $mode, int $resumepos = 0) - Downloads a file from the FTP server and saves to an open file
+ * @method void fGet(resource $handle, string $remote_file, int $mode, int $resumepos = 0) - Downloads to an open file
  * @method void fPut(string $remote_file, resource $handle, int $mode, int $startpos = 0) - Uploads from an open file to the FTP server
  * @method mixed getOption(int $option) - Retrieves various runtime behaviours of the current FTP stream
  * @method void get(string $local_file, string $remote_file, int $mode, int $resumepos = 0) - Downloads a file from the FTP server
@@ -22,9 +20,9 @@ declare(strict_types=1);
  * @method int mdTm(string $remote_file) - Returns the last modified time of the given file
  * @method string mkDir(string $directory) - Creates a directory
  * @method int nbContinue() - Continues retrieving/sending a file(non-blocking)
- * @method int nbFGet(resource $handle, string $remote_file, int $mode, int $resumepos = 0) - Retrieves a file from the FTP server and writes it to an open file(non-blocking)
- * @method int nbFPut(string $remote_file, resource $handle, int $mode, int $startpos = 0) - Stores a file from an open file to the FTP server(non-blocking)
- * @method int nbGet(string $local_file, string $remote_file, int $mode, int $resumepos = 0) - Retrieves a file from the FTP server and writes it to a local file(non-blocking)
+ * @method int nbFGet(resource $handle, string $remote_file, int $mode, int $resumepos = 0) - Downloads to an open file(non-blocking)
+ * @method int nbFPut(string $remote_file, resource $handle, int $mode, int $startpos = 0) - Uploads from an open file(non-blocking)
+ * @method int nbGet(string $local_file, string $remote_file, int $mode, int $resumepos = 0) - Downloads a file(non-blocking)
  * @method int nbPut(string $remote_file, string $local_file, int $mode, int $startpos = 0) - Stores a file on the FTP server(non-blocking)
  * @method array nList(string $directory) - Returns a list of files in the given directory
  * @method void pasv(bool $pasv) - Turns passive mode on or off
@@ -106,7 +104,7 @@ class Ftp
 	public function __call(string $name, array $args): mixed
 	{
 		$name = strtolower($name);
-		$silent = strncmp($name, 'try', 3) === 0;
+		$silent = str_starts_with($name, 'try');
 		$func = $silent ? substr($name, 3) : $name;
 		$func = 'ftp_' . (self::Aliases[$func] ?? $func);
 
@@ -163,7 +161,7 @@ class Ftp
 	 */
 	public function reconnect(): void
 	{
-		@ftp_close($this->resource); // intentionally @
+		@ftp_close($this->resource); // @ the connection may be dead
 		foreach ($this->state as $name => $args) {
 			[$this, $name](...$args);
 		}
@@ -207,7 +205,7 @@ class Ftp
 				if ($path !== '') {
 					$this->mkdir($path);
 				}
-			} catch (FtpException $e) {
+			} catch (FtpException) {
 				if (!$this->isDir($path)) {
 					throw new FtpException("Cannot create directory '$path'.");
 				}
@@ -232,7 +230,6 @@ class Ftp
 		}
 	}
 }
-
 
 
 class FtpException extends Exception
