@@ -18,6 +18,13 @@ php composer.phar require dg/ftp-php
 If you like it, **[please make a donation now](https://nette.org/make-donation?to=ftp-php)**. Thank you!
 
 
+Supported Versions
+------------------
+
+Version **2.0** is supported. Versions 1.2 and older have reached their end of support
+and receive no further fixes.
+
+
 Usage
 -----
 
